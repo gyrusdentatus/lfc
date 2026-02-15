@@ -13,6 +13,7 @@ import {
   formatLatency,
   formatTokens,
 } from "../output.js";
+import { pickTrace } from "../picker.js";
 import type { Trace, PaginatedResponse, Observation } from "../types.js";
 
 export function registerTracesCommands(program: Command): void {
@@ -56,9 +57,9 @@ export function registerTracesCommands(program: Command): void {
         heading(`Traces (${data.meta.totalItems} total, page ${data.meta.page}/${data.meta.totalPages})`);
 
         const rows = data.data.map((t) => [
-          t.id.slice(0, 12),
+          t.id,
           t.name ?? "(unnamed)",
-          t.sessionId?.slice(0, 12) ?? "—",
+          t.sessionId ?? "—",
           formatLatency(t.latency),
           formatCost(t.totalCost),
           t.tags.length > 0 ? t.tags.join(", ") : "—",
@@ -72,10 +73,11 @@ export function registerTracesCommands(program: Command): void {
     });
 
   traces
-    .command("get <traceId>")
-    .description("Get full trace details with observations")
-    .action(async (traceId: string) => {
+    .command("get [traceId]")
+    .description("Get full trace details with observations (interactive picker if omitted)")
+    .action(async (rawId: string | undefined) => {
       try {
+        const traceId = await pickTrace(rawId);
         const trace = await get<Trace>(`/traces/${traceId}`);
 
         if (isJsonMode()) {

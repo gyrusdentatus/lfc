@@ -12,6 +12,7 @@ import {
   formatLatency,
   formatTokens,
 } from "../output.js";
+import { pickObservation } from "../picker.js";
 import type { Observation, PaginatedResponse, ObservationType } from "../types.js";
 
 export function registerObservationsCommands(program: Command): void {
@@ -58,17 +59,18 @@ export function registerObservationsCommands(program: Command): void {
         );
 
         const rows = data.data.map((o) => [
+          o.id,
           o.type,
           o.name ?? "(unnamed)",
           o.model ?? "—",
           formatLatency(o.latency),
           formatTokens(o.totalTokens),
           formatCost(o.calculatedTotalCost),
-          o.traceId.slice(0, 12),
+          o.traceId,
         ]);
 
         table(
-          ["Type", "Name", "Model", "Latency", "Tokens", "Cost", "Trace"],
+          ["ID", "Type", "Name", "Model", "Latency", "Tokens", "Cost", "Trace"],
           rows
         );
       } catch (err) {
@@ -78,10 +80,11 @@ export function registerObservationsCommands(program: Command): void {
     });
 
   observations
-    .command("get <observationId>")
-    .description("Get full observation details")
-    .action(async (observationId: string) => {
+    .command("get [observationId]")
+    .description("Get full observation details (interactive picker if omitted)")
+    .action(async (rawId: string | undefined) => {
       try {
+        const observationId = await pickObservation(rawId);
         const obs = await get<Observation>(`/observations/${observationId}`);
 
         if (isJsonMode()) {
@@ -173,15 +176,16 @@ export function registerObservationsCommands(program: Command): void {
         );
 
         const rows = data.data.map((o) => [
+          o.id,
           o.name ?? "(unnamed)",
           o.model ?? "—",
           formatLatency(o.latency),
           formatTokens(o.totalTokens),
           formatCost(o.calculatedTotalCost),
-          o.traceId.slice(0, 12),
+          o.traceId,
         ]);
 
-        table(["Name", "Model", "Latency", "Tokens", "Cost", "Trace"], rows);
+        table(["ID", "Name", "Model", "Latency", "Tokens", "Cost", "Trace"], rows);
       } catch (err) {
         error(err instanceof Error ? err.message : String(err));
         process.exit(1);

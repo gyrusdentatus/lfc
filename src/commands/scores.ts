@@ -9,6 +9,7 @@ import {
   error,
   success,
 } from "../output.js";
+import { pickTrace } from "../picker.js";
 import type { Score, PaginatedResponse, CreateScoreRequest, ScoreSource } from "../types.js";
 
 export function registerScoresCommands(program: Command): void {
@@ -33,12 +34,8 @@ export function registerScoresCommands(program: Command): void {
           source: opts.source as ScoreSource | undefined,
         };
 
-        // The Langfuse API doesn't have a direct traceId filter on /scores,
-        // but we can use userId or other params. For trace-specific scores,
-        // we'll pass it if the API supports it.
         if (opts.traceId) {
-          // Langfuse v2 API might support this as a query param
-          (params as Record<string, string | number | boolean | undefined>).traceId = opts.traceId;
+          params.traceId = opts.traceId;
         }
 
         const data = await get<PaginatedResponse<Score>>("/scores", { params });
@@ -51,12 +48,12 @@ export function registerScoresCommands(program: Command): void {
         heading(`Scores (${data.meta.totalItems} total, page ${data.meta.page}/${data.meta.totalPages})`);
 
         const rows = data.data.map((s) => [
-          s.id.slice(0, 12),
+          s.id,
           s.name,
           String(s.value),
           s.source,
-          s.traceId.slice(0, 12),
-          s.observationId?.slice(0, 12) ?? "—",
+          s.traceId,
+          s.observationId ?? "—",
           s.comment?.slice(0, 30) ?? "—",
         ]);
 
@@ -70,15 +67,17 @@ export function registerScoresCommands(program: Command): void {
   scores
     .command("create")
     .description("Create a new score for a trace")
-    .requiredOption("--trace-id <id>", "Trace ID to score")
+    .option("--trace-id <id>", "Trace ID to score (interactive picker if omitted)")
     .requiredOption("--name <name>", "Score name")
     .requiredOption("--value <value>", "Score value (numeric)")
     .option("--observation-id <id>", "Observation ID (optional)")
     .option("--comment <text>", "Comment (optional)")
     .action(async (opts) => {
       try {
+        const traceId = await pickTrace(opts.traceId);
+
         const body: CreateScoreRequest = {
-          traceId: opts.traceId,
+          traceId,
           name: opts.name,
           value: parseFloat(opts.value),
         };

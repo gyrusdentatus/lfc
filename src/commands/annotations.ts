@@ -42,7 +42,7 @@ export function registerAnnotationsCommands(program: Command): void {
         heading(`Annotation Queues (${data.meta.totalItems} total, page ${data.meta.page}/${data.meta.totalPages})`);
 
         const rows = data.data.map((q) => [
-          q.id.slice(0, 12),
+          q.id,
           q.name,
           q.description?.slice(0, 30) ?? "—",
           String(q.scoreConfigIds.length),
@@ -150,8 +150,8 @@ export function registerAnnotationsCommands(program: Command): void {
         heading(`Queue Items (${data.meta.totalItems} total, page ${data.meta.page}/${data.meta.totalPages})`);
 
         const rows = data.data.map((item) => [
-          item.id.slice(0, 12),
-          item.objectId.slice(0, 12),
+          item.id,
+          item.objectId,
           item.objectType,
           item.status,
           item.completedAt ? new Date(item.completedAt).toLocaleString() : "—",

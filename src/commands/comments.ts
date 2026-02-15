@@ -47,9 +47,9 @@ export function registerCommentsCommands(program: Command): void {
         heading(`Comments (${data.meta.totalItems} total, page ${data.meta.page}/${data.meta.totalPages})`);
 
         const rows = data.data.map((c) => [
-          c.id.slice(0, 12),
+          c.id,
           c.objectType,
-          c.objectId.slice(0, 12),
+          c.objectId,
           c.content.length > 50 ? c.content.slice(0, 50) + "..." : c.content,
           c.authorUserId ?? "—",
           new Date(c.createdAt).toLocaleString(),

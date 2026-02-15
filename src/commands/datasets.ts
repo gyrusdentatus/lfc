@@ -154,9 +154,9 @@ export function registerDatasetsCommands(program: Command): void {
         heading(`Dataset Items (${data.meta.totalItems} total, page ${data.meta.page}/${data.meta.totalPages})`);
 
         const rows = data.data.map((item) => [
-          item.id.slice(0, 12),
+          item.id,
           item.status,
-          item.sourceTraceId?.slice(0, 12) ?? "—",
+          item.sourceTraceId ?? "—",
           truncateJson(item.input, 40),
           truncateJson(item.expectedOutput, 40),
           new Date(item.createdAt).toLocaleString(),

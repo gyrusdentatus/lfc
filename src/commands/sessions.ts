@@ -10,6 +10,7 @@ import {
   error,
   dim,
 } from "../output.js";
+import { pickSession } from "../picker.js";
 import type { Session, PaginatedResponse } from "../types.js";
 
 export function registerSessionsCommands(program: Command): void {
@@ -47,7 +48,7 @@ export function registerSessionsCommands(program: Command): void {
         const rows = data.data.map((s) => {
           const traceCount = s.traces?.length ?? 0;
           return [
-            s.id.length > 24 ? s.id.slice(0, 24) + "..." : s.id,
+            s.id,
             new Date(s.createdAt).toLocaleString(),
             String(traceCount),
           ];
@@ -61,10 +62,11 @@ export function registerSessionsCommands(program: Command): void {
     });
 
   sessions
-    .command("get <sessionId>")
-    .description("Get session details with all traces")
-    .action(async (sessionId: string) => {
+    .command("get [sessionId]")
+    .description("Get session details with all traces (interactive picker if omitted)")
+    .action(async (rawId: string | undefined) => {
       try {
+        const sessionId = await pickSession(rawId);
         const session = await get<Session>(`/sessions/${sessionId}`);
 
         if (isJsonMode()) {
@@ -83,7 +85,7 @@ export function registerSessionsCommands(program: Command): void {
         if (session.traces && session.traces.length > 0) {
           heading("Traces in Session");
           const rows = session.traces.map((t) => [
-            t.id.slice(0, 12),
+            t.id,
             t.name ?? "(unnamed)",
             t.userId ?? "—",
             new Date(t.timestamp).toLocaleString(),
