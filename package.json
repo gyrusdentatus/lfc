@@ -1,0 +1,21 @@
+{
+  "name": "stj-langfuse-cli",
+  "version": "0.1.0",
+  "description": "Langfuse CLI for SpeakToJade — trace, session, and metrics management",
+  "type": "module",
+  "bin": {
+    "lfc": "src/index.ts"
+  },
+  "scripts": {
+    "start": "bun run src/index.ts",
+    "test": "bun test",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "commander": "^13.0.0"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "typescript": "^5.9.0"
+  }
+}
