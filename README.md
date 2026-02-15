@@ -22,6 +22,16 @@ lfc health
 lfc auth test
 ```
 
+## Updating
+
+```bash
+git pull
+```
+
+That's it. `bun link` creates a symlink to the project directory and bun runs TypeScript directly — no build step, no re-linking. Code changes are live immediately after pull.
+
+Only re-run `bun install` if dependencies changed (you'll get import errors if they did).
+
 ## Environment Variables
 
 | Variable | Required | Description |
