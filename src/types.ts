@@ -123,3 +123,171 @@ export interface CreateScoreRequest {
   observationId?: string;
   comment?: string;
 }
+
+// --- Phase 2 types ---
+
+// Prompts
+export type PromptType = "text" | "chat";
+
+export interface ChatMessage {
+  role: string;
+  content: string;
+}
+
+export interface Prompt {
+  name: string;
+  version: number;
+  type: PromptType;
+  prompt: string | ChatMessage[];
+  config: Record<string, unknown>;
+  labels: string[];
+  tags: string[];
+  createdAt: string;
+}
+
+export interface CreatePromptRequest {
+  name: string;
+  type: PromptType;
+  prompt: string | ChatMessage[];
+  config?: Record<string, unknown>;
+  labels?: string[];
+  tags?: string[];
+}
+
+// Datasets
+export interface Dataset {
+  id: string;
+  name: string;
+  description: string | null;
+  metadata: Record<string, unknown> | null;
+  projectId: string;
+  createdAt: string;
+  updatedAt: string;
+  lastRunAt: string | null;
+  items: string[];
+  runs: string[];
+}
+
+export interface DatasetItem {
+  id: string;
+  datasetId: string;
+  input: unknown;
+  expectedOutput: unknown;
+  metadata: Record<string, unknown> | null;
+  sourceTraceId: string | null;
+  sourceObservationId: string | null;
+  status: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateDatasetRequest {
+  name: string;
+  description?: string;
+  metadata?: Record<string, unknown>;
+}
+
+export interface CreateDatasetItemRequest {
+  datasetName: string;
+  input: unknown;
+  expectedOutput?: unknown;
+  metadata?: Record<string, unknown>;
+  sourceTraceId?: string;
+  sourceObservationId?: string;
+}
+
+// Models
+export interface ModelDef {
+  id: string;
+  modelName: string;
+  matchPattern: string;
+  startDate: string | null;
+  unit: string;
+  inputPrice: number | null;
+  outputPrice: number | null;
+  totalPrice: number | null;
+  tokenizerId: string | null;
+  tokenizerConfig: Record<string, unknown> | null;
+}
+
+export interface CreateModelRequest {
+  modelName: string;
+  matchPattern: string;
+  startDate?: string;
+  unit: string;
+  inputPrice?: number;
+  outputPrice?: number;
+  totalPrice?: number;
+  tokenizerId?: string;
+  tokenizerConfig?: Record<string, unknown>;
+}
+
+// Score Configs
+export type ScoreDataType = "NUMERIC" | "BOOLEAN" | "CATEGORICAL";
+
+export interface ScoreConfigCategory {
+  label: string;
+  value: number;
+}
+
+export interface ScoreConfig {
+  id: string;
+  name: string;
+  dataType: ScoreDataType;
+  isArchived: boolean;
+  minValue: number | null;
+  maxValue: number | null;
+  categories: ScoreConfigCategory[] | null;
+  description: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateScoreConfigRequest {
+  name: string;
+  dataType: ScoreDataType;
+  minValue?: number;
+  maxValue?: number;
+  categories?: ScoreConfigCategory[];
+  description?: string;
+}
+
+// Annotation Queues
+export interface AnnotationQueue {
+  id: string;
+  name: string;
+  description: string | null;
+  scoreConfigIds: string[];
+  projectId: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AnnotationQueueItem {
+  id: string;
+  queueId: string;
+  objectId: string;
+  objectType: string;
+  status: string;
+  completedAt: string | null;
+  createdAt: string;
+}
+
+// Comments
+export type CommentObjectType = "TRACE" | "OBSERVATION" | "SESSION" | "PROMPT";
+
+export interface Comment {
+  id: string;
+  objectId: string;
+  objectType: CommentObjectType;
+  content: string;
+  authorUserId: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateCommentRequest {
+  objectId: string;
+  objectType: CommentObjectType;
+  content: string;
+}

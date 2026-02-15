@@ -10,6 +10,12 @@ import { registerSessionsCommands } from "./commands/sessions.js";
 import { registerObservationsCommands } from "./commands/observations.js";
 import { registerScoresCommands } from "./commands/scores.js";
 import { registerMetricsCommands } from "./commands/metrics.js";
+import { registerPromptsCommands } from "./commands/prompts.js";
+import { registerDatasetsCommands } from "./commands/datasets.js";
+import { registerModelsCommands } from "./commands/models.js";
+import { registerScoreConfigsCommands } from "./commands/score-configs.js";
+import { registerAnnotationsCommands } from "./commands/annotations.js";
+import { registerCommentsCommands } from "./commands/comments.js";
 
 const program = new Command();
 
@@ -34,5 +40,11 @@ registerSessionsCommands(program);
 registerObservationsCommands(program);
 registerScoresCommands(program);
 registerMetricsCommands(program);
+registerPromptsCommands(program);
+registerDatasetsCommands(program);
+registerModelsCommands(program);
+registerScoreConfigsCommands(program);
+registerAnnotationsCommands(program);
+registerCommentsCommands(program);
 
 program.parse();
