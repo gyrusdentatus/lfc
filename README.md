@@ -84,15 +84,35 @@ lfc traces list --last 1h --json | jq '.data[] | .name'
 
 ## Multi-Project Config
 
-For managing multiple Langfuse projects beyond env vars:
+Manage multiple Langfuse instances (cloud, self-hosted, staging) from one CLI.
 
 ```bash
+# Add a self-hosted Langfuse instance
+lfc auth setup --name popos --host http://192.168.1.245:3000 \
+  --public-key pk-lf-... --secret-key sk-lf-...
+
+# Add cloud project
 lfc auth setup --name production --public-key pk-lf-... --secret-key sk-lf-...
-lfc auth setup --name staging --public-key pk-lf-... --secret-key sk-lf-... --host https://staging.langfuse.com
-lfc auth status        # list all configured projects
-lfc auth switch staging
-lfc auth test          # verify current credentials
+
+# List all configured projects
+lfc auth status
+
+# Use a specific project (overrides env vars)
+lfc --project popos traces list
+lfc --project popos auth test
+
+# Switch default project (used when no --project flag and no env vars)
+lfc auth switch popos
+lfc auth test
 ```
+
+### Priority order
+
+1. **`--project <name>`** — always wins, uses host+keys from config file
+2. **Environment variables** (`LANGFUSE_PUBLIC_KEY` + `LANGFUSE_SECRET_KEY`) — overrides config file default
+3. **Config file** `currentProject` — fallback when no env vars set
+
+This means if you have cloud Langfuse keys in your `.bashrc`, use `--project popos` to talk to self-hosted instead.
 
 Config stored at `~/.langfuse-cli/config.json`.
 
