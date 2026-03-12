@@ -10,10 +10,15 @@ The official Langfuse CLI auto-generates commands from their OpenAPI spec. It co
 
 `lfc` is built for humans (and AI agents) who debug LLM pipelines. If you can't figure it out from `lfc -h`, it's a bug.
 
-## Quickstart
+## Install (one line)
 
 ```bash
-# Clone and install
+curl -fsSL https://raw.githubusercontent.com/gyrusdentatus/lfc/main/install.sh | bash
+```
+
+Or manually:
+
+```bash
 git clone https://github.com/gyrusdentatus/lfc.git
 cd lfc
 bun install
