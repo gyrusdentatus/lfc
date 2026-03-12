@@ -22,7 +22,7 @@ const program = new Command();
 program
   .name("lfc")
   .description("Langfuse CLI — fast, human-friendly trace and metrics management")
-  .version("0.1.0")
+  .version("1.3.37")
   .option("--json", "Output raw JSON (for piping)")
   .option("--verbose", "Show HTTP request/response details")
   .option("--project <name>", "Override active project")
