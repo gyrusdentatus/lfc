@@ -53,14 +53,25 @@ export function saveConfig(config: Config): void {
  * Priority: env vars > --project flag > config file currentProject
  */
 export function getCurrentProject(): ProjectConfig & { name: string } {
-  // Env vars always win (so .env works without any setup)
+  // If --project flag explicitly names a config-file project, use it
+  // (even when env vars are set — the user explicitly asked for this project)
+  if (projectOverride) {
+    const config = loadConfig();
+    const project = config.projects[projectOverride];
+    if (project) {
+      return { ...project, name: projectOverride };
+    }
+    // Not in config — fall through to env vars or error
+  }
+
+  // Env vars win over config file's currentProject (so .env works without setup)
   const envHost = process.env.LANGFUSE_HOST;
   const envPublic = process.env.LANGFUSE_PUBLIC_KEY;
   const envSecret = process.env.LANGFUSE_SECRET_KEY;
 
   if (envPublic && envSecret) {
     return {
-      name: projectOverride ?? "env",
+      name: "env",
       host: envHost ?? "https://cloud.langfuse.com",
       publicKey: envPublic,
       secretKey: envSecret,
@@ -69,7 +80,7 @@ export function getCurrentProject(): ProjectConfig & { name: string } {
 
   // Fall back to config file
   const config = loadConfig();
-  const projectName = projectOverride ?? config.currentProject;
+  const projectName = config.currentProject;
   const project = config.projects[projectName];
 
   if (!project) {
