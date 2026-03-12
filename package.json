@@ -1,7 +1,13 @@
 {
-  "name": "stj-langfuse-cli",
+  "name": "lfc",
   "version": "0.1.0",
-  "description": "Langfuse CLI for SpeakToJade — trace, session, and metrics management",
+  "description": "Langfuse CLI — fast, human-friendly CLI for Langfuse observability",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/vipernauts/lfc"
+  },
+  "keywords": ["langfuse", "cli", "llm", "observability", "tracing"],
   "type": "module",
   "bin": {
     "lfc": "src/index.ts"

@@ -1,18 +1,26 @@
 # lfc — Langfuse CLI
 
-CLI tool for querying and managing Langfuse traces, sessions, observations, scores, and metrics. Built for SpeakToJade.
+Fast, human-friendly CLI for [Langfuse](https://langfuse.com) observability. Works with Langfuse Cloud and self-hosted instances.
+
+**35 subcommands. 1 dependency. 89 minutes from first commit to full CLI.**
+
+## Why
+
+The official Langfuse CLI auto-generates commands from their OpenAPI spec. It covers everything but the UX is mechanical — 3 levels of `--help` to find a command, no saved credentials, no interactive mode, and v2 endpoints that don't work on self-hosted.
+
+`lfc` is built for humans (and AI agents) who debug LLM pipelines. If you can't figure it out from `lfc -h`, it's a bug.
 
 ## Quickstart
 
 ```bash
 # Clone and install
-git clone git@github.com:SpeakToJade/stj-langfuse-cli.git
-cd stj-langfuse-cli
+git clone https://github.com/vipernauts/lfc.git
+cd lfc
 bun install
 
-# Set up credentials (copy from speaktojade/.env or Langfuse dashboard)
+# Set up credentials
 cp .env.example .env
-# Edit .env with your keys
+# Edit .env with your Langfuse keys (from Settings → API Keys)
 
 # Link globally
 bun link
@@ -28,7 +36,7 @@ lfc auth test
 git pull
 ```
 
-That's it. `bun link` creates a symlink to the project directory and bun runs TypeScript directly — no build step, no re-linking. Code changes are live immediately after pull.
+That's it. `bun link` creates a symlink and Bun runs TypeScript directly — no build step, no re-linking. Code changes are live immediately after pull.
 
 Only re-run `bun install` if dependencies changed (you'll get import errors if they did).
 
@@ -50,25 +58,48 @@ lfc health
 
 # Traces
 lfc traces list --last 24h --limit 10
-lfc traces list --name jade-chat-response --last 7d
+lfc traces list --name my-pipeline --last 7d
+lfc traces get                          # interactive picker
 lfc traces get <traceId>
 
 # Sessions
 lfc sessions list --last 7d
-lfc sessions get <sessionId>
+lfc sessions get                        # interactive picker
 
 # Observations (generations, spans, events)
-lfc observations list --type GENERATION --limit 10
-lfc observations get <observationId>
-lfc generations list --last 24h    # shortcut for --type GENERATION
+lfc obs list --type GENERATION --limit 10
+lfc obs get                             # interactive picker
+lfc gen list --last 24h                 # shortcut for --type GENERATION
 
 # Scores
 lfc scores list
 lfc scores create --trace-id <id> --name quality --value 0.9
 
+# Score configs
+lfc score-configs list
+lfc score-configs create --name exploit_success --data-type BOOLEAN
+
+# Prompts
+lfc prompts list
+lfc prompts get my-prompt --version 3
+
+# Datasets
+lfc datasets list
+lfc datasets items list --dataset my-eval-set
+
+# Models (pricing definitions)
+lfc models list
+
+# Annotations
+lfc annotations list
+lfc annotations items list <queueId>
+
+# Comments
+lfc comments list --object-id <traceId> --object-type TRACE
+
 # Daily metrics
 lfc metrics daily --last 7d
-lfc metrics daily --last 30d --trace-name jade-chat-response
+lfc metrics daily --last 30d --trace-name my-pipeline
 
 # JSON output (pipe to jq)
 lfc traces list --last 1h --json | jq '.data[] | .name'
@@ -88,7 +119,7 @@ Manage multiple Langfuse instances (cloud, self-hosted, staging) from one CLI.
 
 ```bash
 # Add a self-hosted Langfuse instance
-lfc auth setup --name popos --host http://192.168.1.245:3000 \
+lfc auth setup --name local --host http://langfuse.local:3000 \
   --public-key pk-lf-... --secret-key sk-lf-...
 
 # Add cloud project
@@ -98,11 +129,11 @@ lfc auth setup --name production --public-key pk-lf-... --secret-key sk-lf-...
 lfc auth status
 
 # Use a specific project (overrides env vars)
-lfc --project popos traces list
-lfc --project popos auth test
+lfc --project local traces list
+lfc --project local auth test
 
 # Switch default project (used when no --project flag and no env vars)
-lfc auth switch popos
+lfc auth switch local
 lfc auth test
 ```
 
@@ -111,8 +142,6 @@ lfc auth test
 1. **`--project <name>`** — always wins, uses host+keys from config file
 2. **Environment variables** (`LANGFUSE_PUBLIC_KEY` + `LANGFUSE_SECRET_KEY`) — overrides config file default
 3. **Config file** `currentProject` — fallback when no env vars set
-
-This means if you have cloud Langfuse keys in your `.bashrc`, use `--project popos` to talk to self-hosted instead.
 
 Config stored at `~/.langfuse-cli/config.json`.
 
@@ -129,10 +158,27 @@ Most list commands support `--last`, `--from`, and `--to`:
 --from 2026-02-01T00:00:00Z --to 2026-02-15T00:00:00Z
 ```
 
+## Interactive Pickers
+
+When you omit an ID argument, `lfc` shows the 10 most recent items and lets you pick:
+
+```
+$ lfc traces get
+  1) viper-pipe-a7160d79  llm:classify    2.44s  $0.03
+  2) viper-pipe-2f28045b  agent:exploit   4.75s  $0.30
+  ...
+Select [1-10]:
+```
+
+In `--json` mode, omitting the ID is an error (scripts should always pass explicit IDs).
+
 ## Tech
 
-- **Runtime**: Bun
-- **Language**: TypeScript (strict)
+- **Runtime**: [Bun](https://bun.sh) (runs TypeScript directly, no build step)
 - **Dependencies**: `commander` (that's it)
-- **Auth**: Basic Auth (public key : secret key)
-- **API**: Langfuse REST API v2 (`/api/public/*`)
+- **Auth**: HTTP Basic Auth (public key : secret key)
+- **API**: Langfuse REST API v1 (`/api/public/*`) — works on Cloud and self-hosted
+
+## License
+
+MIT

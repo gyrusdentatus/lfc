@@ -21,7 +21,7 @@ const program = new Command();
 
 program
   .name("lfc")
-  .description("Langfuse CLI — trace, session, and metrics management for SpeakToJade")
+  .description("Langfuse CLI — fast, human-friendly trace and metrics management")
   .version("0.1.0")
   .option("--json", "Output raw JSON (for piping)")
   .option("--verbose", "Show HTTP request/response details")
