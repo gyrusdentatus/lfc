@@ -181,4 +181,4 @@ In `--json` mode, omitting the ID is an error (scripts should always pass explic
 
 ## License
 
-MIT
+[WTFPL](http://www.wtfpl.net/) — Do What The Fuck You Want To Public License

@@ -2,7 +2,7 @@
   "name": "lfc",
   "version": "0.1.0",
   "description": "Langfuse CLI — fast, human-friendly CLI for Langfuse observability",
-  "license": "MIT",
+  "license": "WTFPL",
   "repository": {
     "type": "git",
     "url": "https://github.com/gyrusdentatus/lfc"
