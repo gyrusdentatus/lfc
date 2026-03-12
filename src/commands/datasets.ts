@@ -46,8 +46,8 @@ export function registerDatasetsCommands(program: Command): void {
         const rows = data.data.map((d) => [
           d.name,
           d.description?.slice(0, 40) ?? "—",
-          String(d.items.length),
-          String(d.runs.length),
+          String(Array.isArray(d.items) ? d.items.length : d.items ?? "—"),
+          String(Array.isArray(d.runs) ? d.runs.length : d.runs ?? "—"),
           new Date(d.createdAt).toLocaleString(),
           new Date(d.updatedAt).toLocaleString(),
         ]);
@@ -76,8 +76,8 @@ export function registerDatasetsCommands(program: Command): void {
           ["ID", dataset.id],
           ["Name", dataset.name],
           ["Description", dataset.description ?? "—"],
-          ["Items", String(dataset.items.length)],
-          ["Runs", String(dataset.runs.length)],
+          ["Items", String(Array.isArray(dataset.items) ? dataset.items.length : dataset.items ?? "—")],
+          ["Runs", String(Array.isArray(dataset.runs) ? dataset.runs.length : dataset.runs ?? "—")],
           ["Created", new Date(dataset.createdAt).toLocaleString()],
           ["Updated", new Date(dataset.updatedAt).toLocaleString()],
           ["Last Run", dataset.lastRunAt ? new Date(dataset.lastRunAt).toLocaleString() : "—"],
