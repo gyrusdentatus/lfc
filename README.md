@@ -1,6 +1,7 @@
 # lfc — Langfuse CLI
 
 Fast, human-friendly CLI for [Langfuse](https://langfuse.com) observability. Works with Langfuse Cloud and self-hosted instances.
+![lfc-demo](https://github.com/user-attachments/assets/bbad163c-3eb6-48fa-a55b-0139059d7f92)
 
 **35 subcommands. 1 dependency. 89 minutes from first commit to full CLI.**
 
