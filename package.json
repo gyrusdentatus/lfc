@@ -5,7 +5,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/vipernauts/lfc"
+    "url": "https://github.com/gyrusdentatus/lfc"
   },
   "keywords": ["langfuse", "cli", "llm", "observability", "tracing"],
   "type": "module",

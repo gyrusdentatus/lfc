@@ -14,7 +14,7 @@ The official Langfuse CLI auto-generates commands from their OpenAPI spec. It co
 
 ```bash
 # Clone and install
-git clone https://github.com/vipernauts/lfc.git
+git clone https://github.com/gyrusdentatus/lfc.git
 cd lfc
 bun install
 
